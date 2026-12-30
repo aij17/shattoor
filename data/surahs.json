@@ -199,5 +199,127 @@
         }
       ]
     }
+  ],
+  "hifz": [
+    {
+      "id": "s112",
+      "name": "الإخلاص",
+      "surah": 112,
+      "color": "#E5484D"
+    },
+    {
+      "id": "s113",
+      "name": "الفلق",
+      "surah": 113,
+      "color": "#F08C3A"
+    },
+    {
+      "id": "s114",
+      "name": "الناس",
+      "surah": 114,
+      "color": "#3FB68B"
+    },
+    {
+      "id": "kursi",
+      "name": "آية الكرسي",
+      "color": "#3E8EF7",
+      "items": [
+        {
+          "text": "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ",
+          "audio": "assets/audio/minshawy-murattal/002255.mp3",
+          "from": 0.4,
+          "to": 9.5,
+          "color": "#E5484D"
+        },
+        {
+          "text": "لَا تَأْخُذُهُۥ سِنَةٌۭ وَلَا نَوْمٌۭ",
+          "audio": "assets/audio/minshawy-murattal/002255.mp3",
+          "from": 9.5,
+          "to": 15.9,
+          "color": "#3E8EF7"
+        },
+        {
+          "text": "لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ",
+          "audio": "assets/audio/minshawy-murattal/002255.mp3",
+          "from": 15.9,
+          "to": 22.4,
+          "color": "#F5C518"
+        },
+        {
+          "text": "مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ",
+          "audio": "assets/audio/minshawy-murattal/002255.mp3",
+          "from": 22.4,
+          "to": 32.4,
+          "color": "#3FB68B"
+        },
+        {
+          "text": "يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ",
+          "audio": "assets/audio/minshawy-murattal/002255.mp3",
+          "from": 32.4,
+          "to": 39.5,
+          "color": "#F08C3A"
+        },
+        {
+          "text": "وَلَا يُحِيطُونَ بِشَىْءٍۢ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ",
+          "audio": "assets/audio/minshawy-murattal/002255.mp3",
+          "from": 39.5,
+          "to": 51.7,
+          "color": "#9B6BDF"
+        },
+        {
+          "text": "وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ",
+          "audio": "assets/audio/minshawy-murattal/002255.mp3",
+          "from": 51.7,
+          "to": 58.0,
+          "color": "#EE7AB0"
+        },
+        {
+          "text": "وَلَا يَـُٔودُهُۥ حِفْظُهُمَا",
+          "audio": "assets/audio/minshawy-murattal/002255.mp3",
+          "from": 58.0,
+          "to": 63.0,
+          "color": "#2FA8A0"
+        },
+        {
+          "text": "وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
+          "audio": "assets/audio/minshawy-murattal/002255.mp3",
+          "from": 63.0,
+          "to": 67.2,
+          "color": "#7A8CF0"
+        }
+      ]
+    },
+    {
+      "id": "sleep",
+      "name": "أذكار النوم",
+      "color": "#9B6BDF",
+      "items": [
+        {
+          "text": "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+          "voice": 2,
+          "color": "#E5484D"
+        },
+        {
+          "text": "سُبْحَانَ اللَّهِ",
+          "voice": 5,
+          "color": "#3E8EF7"
+        },
+        {
+          "text": "الْحَمْدُ لِلَّهِ",
+          "voice": 6,
+          "color": "#F5C518"
+        },
+        {
+          "text": "اللَّهُ أَكْبَرُ",
+          "voice": 8,
+          "color": "#3FB68B"
+        },
+        {
+          "text": "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+          "voice": 3,
+          "color": "#F08C3A"
+        }
+      ]
+    }
   ]
 }

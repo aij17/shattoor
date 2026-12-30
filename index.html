@@ -30,6 +30,7 @@
   <!-- اختيار اللعبة -->
   <section id="menu" class="screen" aria-label="اختيار اللعبة">
     <div class="menu-grid">
+      <button class="card" id="hifzCard" type="button"><b class="emo"></b><span>ألعاب الحفظ</span></button>
       <button class="card" data-mode="cars" type="button"><svg viewBox="0 0 200 140" id="ic-cars"></svg><span>لوّن السيارة</span></button>
       <button class="card" data-mode="puzzle" type="button"><b class="emo"></b><span>ركّب السيارة</span></button>
       <button class="card" data-mode="houses" type="button"><b class="emo"></b><span>ركّب البيت</span></button>
@@ -68,6 +69,23 @@
   <section id="memory" class="screen" aria-label="لعبة الذاكرة">
     <button class="home-btn home2" type="button" aria-label="الألعاب">🏠</button>
     <div id="memGrid" class="mem-grid"></div>
+  </section>
+
+  <!-- ألعاب الحفظ: اختيار السورة واللعبة -->
+  <section id="hifz" class="screen" aria-label="ألعاب الحفظ">
+    <button class="home-btn home2" type="button" aria-label="الألعاب">🏠</button>
+    <div id="hzSets" class="hz-sets"></div>
+    <div class="hz-games">
+      <button class="hz-game" data-hz="stars" type="button"><b></b><span>نوّر النجوم</span></button>
+      <button class="hz-game" data-hz="gift" type="button"><b></b><span>افتح الهدية</span></button>
+      <button class="hz-game" data-hz="train" type="button"><b></b><span>قطار الآيات</span></button>
+    </div>
+  </section>
+  <section id="hz" class="screen" aria-label="لعبة الحفظ">
+    <button id="hzBack" class="home-btn" type="button" aria-label="رجوع">🏠</button>
+    <div class="hz-top"><p id="hzName" class="surah-name"></p><p id="hzText" class="ayah show" lang="ar"></p></div>
+    <div id="hzStage" class="hz-stage"></div>
+    <div id="hzTurn" class="hz-turn" hidden></div>
   </section>
 
   <!-- تلوين الحروف والأرقام -->

@@ -56,9 +56,11 @@
 "assets/img/lemon.webp",
 "assets/img/lion.webp",
 "assets/img/lizard.webp",
+"assets/img/locomotive.webp",
 "assets/img/monkey.webp",
 "assets/img/mosque.webp",
 "assets/img/motorcycle.webp",
+"assets/img/night-with-stars.webp",
 "assets/img/open-book.webp",
 "assets/img/orange-circle.webp",
 "assets/img/owl.webp",
@@ -69,6 +71,7 @@
 "assets/img/purple-circle.webp",
 "assets/img/puzzle-piece.webp",
 "assets/img/rabbit.webp",
+"assets/img/railway-car.webp",
 "assets/img/rainbow.webp",
 "assets/img/raised-hand.webp",
 "assets/img/red-apple.webp",
@@ -83,6 +86,7 @@
 "assets/img/sparkles.webp",
 "assets/img/sport-utility-vehicle.webp",
 "assets/img/star.webp",
+"assets/img/studio-microphone.webp",
 "assets/img/sun-with-face.webp",
 "assets/img/sunrise.webp",
 "assets/img/teddy-bear.webp",
@@ -259,5 +263,6 @@
 "assets/voice/vehicles-5.mp3",
 "assets/voice/vehicles-6.mp3",
 "assets/voice/vehicles-7.mp3",
-"assets/voice/vehicles-8.mp3"
+"assets/voice/vehicles-8.mp3",
+"assets/audio/minshawy-murattal/002255.mp3"
 ]

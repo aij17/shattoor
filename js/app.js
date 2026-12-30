@@ -184,7 +184,7 @@
     gapTimer: null,
   };
 
-  const screens = { start: $("#start"), menu: $("#menu"), learn: $("#learn"), quiz: $("#quiz"), memory: $("#memory"), trace: $("#trace"), game: $("#game"), sleep: $("#sleep") };
+  const screens = { start: $("#start"), menu: $("#menu"), learn: $("#learn"), quiz: $("#quiz"), memory: $("#memory"), trace: $("#trace"), hifz: $("#hifz"), hz: $("#hz"), game: $("#game"), sleep: $("#sleep") };
   const show = (name) => Object.entries(screens).forEach(([k, el]) => el.classList.toggle("active", k === name));
 
   const ayahEl = $("#ayah");
@@ -1571,6 +1571,203 @@
   }));
   window.addEventListener("resize", () => { if (state.mode === "trace") trBuild(); });
 
+  /* ================= ألعاب الحفظ =================
+     القاعدة: المقطع ينقرأ كامل دائماً (اللمس أثناء القراءة ما يقطعه)، ثم سكتة يردّد فيها الطفل. */
+  const hz = { set: null, items: [], game: "", i: 0, rep: 0, busy: false, run: 0 };
+  const hzStage = $("#hzStage"), hzText = $("#hzText"), hzTurn = $("#hzTurn");
+  const hzOn = (run) => state.mode === "hz" && run === hz.run;
+  function hzItems(set) {
+    if (!set.surah) return set.items;
+    const s = config.surahs.find((x) => x.number === set.surah);
+    return s.ayat.map((a) => ({ text: a.text, audio: audioUrl(a), color: a.color }));
+  }
+  const hzUrl = (it) => (it.voice != null ? nameUrl("adhkar", it.voice) : it.audio);
+  const hzShow = (it) => { hzText.textContent = it.text; hzText.style.borderColor = it.color; };
+
+  // يقرأ مقطعاً كاملاً، ويرجّع مدته بالثواني
+  async function hzPlay(it, run) {
+    hzShow(it);
+    const buf = await audio.load(hzUrl(it));
+    if (!hzOn(run)) return 0;
+    const from = it.from || 0, dur = (it.to || buf.duration) - from;
+    const part = it.to ? hzSlice(buf, from, dur) : buf;
+    await new Promise((res) => audio.start(part, 0, res));
+    if (state.phase === "sleep-pending" && hzOn(run)) { goSleep(); return 0; }
+    return dur;
+  }
+  const hzCuts = new Map();
+  function hzSlice(buf, from, dur) {
+    if (hzCuts.has(from)) return hzCuts.get(from);
+    const sr = buf.sampleRate, out = audio.ctx.createBuffer(buf.numberOfChannels, Math.floor(dur * sr), sr);
+    for (let c = 0; c < buf.numberOfChannels; c++) out.copyToChannel(buf.getChannelData(c).subarray(Math.floor(from * sr), Math.floor(from * sr) + out.length), c);
+    hzCuts.set(from, out);
+    return out;
+  }
+  // دور الطفل: مايكروفون ينبض وقت كافي يردّد فيه (بدون تسجيل)
+  async function hzYourTurn(sec, run) {
+    if (!hzOn(run)) return;
+    hzTurn.hidden = false;
+    await wait(Math.min(6000, Math.max(1800, sec * 800)));
+    if (hzOn(run)) hzTurn.hidden = true;
+  }
+  async function hzWin(run) {
+    if (!hzOn(run)) return;
+    balloonsIn($("#hz"));
+    await shatoor();
+    await wait(2500);
+    if (hzOn(run)) hzStart(hz.game);
+  }
+  // القراءة الكاملة من أول السورة لآخرها
+  async function hzAll(run, mark) {
+    for (let i = 0; i < hz.items.length; i++) {
+      if (!hzOn(run)) return;
+      mark(i);
+      await hzPlay(hz.items[i], run);
+    }
+  }
+  const hzBtn = (cls, html, fn) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = cls; b.innerHTML = html;
+    b.addEventListener("click", () => {
+      const run = hz.run;
+      if (hz.busy || !hzOn(run)) return;
+      hz.busy = true; audio.wake();
+      Promise.resolve(fn(b, run)).catch(() => {}).finally(() => { if (hz.run === run) hz.busy = false; });
+    });
+    return b;
+  };
+
+  const HZ_GAMES = {
+    // ١) كل نجمة آية: يلمس النجمة المنوّرة، يسمع، يردّد
+    stars() {
+      const n = hz.items.length, stars = [];
+      const next = () => stars.forEach((s, k) => s.classList.toggle("next", k === hz.i));
+      hz.items.forEach((it, i) => {
+        const s = hzBtn("hz-star", img("Glowing star"), async (b, run) => {
+          if (i > hz.i) return;
+          b.classList.add("lit", "say");
+          const d = await hzPlay(it, run);
+          await hzYourTurn(d, run);
+          b.classList.remove("say");
+          if (i !== hz.i || !hzOn(run)) return;
+          hz.i += 1; next();
+          if (hz.i < n) return;
+          await wait(600);
+          await hzAll(run, (k) => stars.forEach((x, j) => x.classList.toggle("say", j === k)));
+          stars.forEach((x) => x.classList.remove("say"));
+          await hzWin(run);
+        });
+        s.style.marginTop = `${i % 2 ? 9 : 0}vmin`;
+        stars.push(s); hzStage.appendChild(s);
+      });
+      next();
+    },
+    // ٢) كل لمسة تقرأ الآية مرة، وبعد التكرار المطلوب تنفتح الهدية
+    gift() {
+      const it = hz.items[hz.i];
+      const prize = shuffle([...LEARN.animals.items, ...LEARN.vehicles.items].filter((x) => x.img))[0];
+      const dots = document.createElement("div");
+      dots.className = "hz-dots";
+      const draw = () => { dots.innerHTML = Array.from({ length: settings.reps }, (_, k) => `<i class="${k < hz.rep ? "on" : ""}"></i>`).join(""); };
+      const g = hzBtn("hz-gift", img("Wrapped gift"), async (b, run) => {
+        b.classList.add("say");
+        const d = await hzPlay(it, run);
+        b.classList.remove("say");
+        if (!hzOn(run)) return;
+        hz.rep += 1; draw();
+        await hzYourTurn(d, run);
+        if (hz.rep < settings.reps || !hzOn(run)) return;
+        b.innerHTML = img(prize.img); b.classList.add("open");
+        balloonsIn($("#hz"));
+        await shatoor();
+        await wait(1500);
+        if (!hzOn(run)) return;
+        hz.rep = 0; hz.i = (hz.i + 1) % hz.items.length;
+        hzStage.innerHTML = ""; hz.busy = false; HZ_GAMES.gift();
+      });
+      hzShow(it); draw();
+      hzStage.append(g, dots);
+    },
+    // ٣) يركّب العربات بترتيب الآيات، ثم يمشي القطار ويقرأ السورة كاملة
+    train() {
+      const n = hz.items.length;
+      const track = document.createElement("div"), yard = document.createElement("div");
+      track.className = "hz-track"; yard.className = "hz-yard";
+      track.style.setProperty("--n", n + 1);
+      track.innerHTML = `<div class="hz-car">${img("Locomotive")}</div>`;
+      const car = (i) => `${img("Railway car")}<em style="background:${hz.items[i].color}">${AR_DIG(i + 1)}</em>`;
+      const fill = () => {
+        yard.innerHTML = "";
+        // العربة الصحيحة مع وحدة ثانية من الباقي
+        const other = shuffle([...Array(n).keys()].filter((k) => k > hz.i))[0];
+        shuffle([hz.i, other].filter((k) => k != null)).forEach((k) => {
+          const w = hzBtn("hz-wagon", car(k), async (b, run) => {
+            b.classList.add("say");
+            const d = await hzPlay(hz.items[k], run);
+            b.classList.remove("say");
+            if (!hzOn(run)) return;
+            if (k !== hz.i) { // مو دورها: تختفي، وتنوّر الصحيحة
+              b.remove();
+              yard.querySelectorAll(".hz-wagon").forEach((x) => x.classList.toggle("next", +x.dataset.k === hz.i));
+              return;
+            }
+            const c = document.createElement("div");
+            c.className = "hz-car in"; c.innerHTML = car(k); track.appendChild(c);
+            yard.innerHTML = "";
+            await hzYourTurn(d, run);
+            if (!hzOn(run)) return;
+            hz.i += 1;
+            if (hz.i < n) { fill(); return; }
+            track.classList.add("go");
+            const cars = [...track.querySelectorAll(".hz-car")].slice(1);
+            await hzAll(run, (j) => cars.forEach((x, q) => x.classList.toggle("say", q === j)));
+            if (!hzOn(run)) return;
+            track.classList.add("leave");
+            await hzWin(run);
+          });
+          w.dataset.k = k; yard.appendChild(w);
+        });
+      };
+      hzStage.append(track, yard);
+      fill();
+    },
+  };
+  function hzStart(game) {
+    audio.halt();
+    hz.run += 1; hz.game = game; hz.i = 0; hz.rep = 0; hz.busy = false;
+    hz.items = hzItems(hz.set);
+    hz.items.forEach((it) => audio.load(hzUrl(it)).catch(() => {}));
+    hzStage.innerHTML = ""; hzStage.className = `hz-stage ${game}`; hzTurn.hidden = true;
+    $("#hz").className = `screen active ${game}`;
+    $("#hzName").textContent = hz.set.name;
+    hzShow(hz.items[0]);
+    state.mode = "hz"; show("hz");
+    HZ_GAMES[game]();
+  }
+  function showHifz() {
+    pauseRecitation(); audio.halt(); state.touches.clear();
+    hz.run += 1; state.mode = "hifz";
+    hz.set = hz.set || config.hifz[0];
+    const box = $("#hzSets");
+    box.innerHTML = "";
+    config.hifz.forEach((s) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "hz-set" + (s === hz.set ? " on" : "");
+      b.style.setProperty("--c", s.color); b.textContent = s.name;
+      b.addEventListener("click", () => { hz.set = s; showHifz(); });
+      box.appendChild(b);
+    });
+    show("hifz");
+  }
+  $("#hifzCard").addEventListener("click", async () => { if (!audio.ctx) await audio.unlock(); audio.wake(); showHifz(); });
+  document.querySelectorAll(".hz-game").forEach((b) => b.addEventListener("click", () => { audio.wake(); hzStart(b.dataset.hz); }));
+  $("#hzBack").addEventListener("click", showHifz);
+  setPics("#hifzCard .emo", ["Open book", "Glowing star"]);
+  setPics('.hz-game[data-hz="stars"] b', ["Glowing star"]);
+  setPics('.hz-game[data-hz="gift"] b', ["Wrapped gift"]);
+  setPics('.hz-game[data-hz="train"] b', ["Locomotive"]);
+  hzTurn.innerHTML = img("Studio microphone");
+
 
   $("#learnHome").addEventListener("click", () => { learnPop.hidden = true; if (window.speechSynthesis) speechSynthesis.cancel(); showMenu(); });
 
@@ -1584,7 +1781,7 @@
     state.activeMs += Math.min(dt, 2000);
     if (settings.minutes > 0 && state.activeMs >= settings.minutes * 60000) {
       // ننتظر حتى تنتهي القراءة الحالية ثم ننام
-      if (state.playing && audio.src) state.phase = "sleep-pending";
+      if ((state.playing || state.mode === "hz") && audio.src) state.phase = "sleep-pending";
       else goSleep();
     }
   }, 1000);
